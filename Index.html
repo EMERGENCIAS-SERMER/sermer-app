@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SERMER · Parte sanitario</title><meta name="theme-color" content="#0b1f4d">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SERMER">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script><script src="config.js"></script>
+<style>
+:root{--az:#0b1f4d;--rj:#c0121f;--gr:#5b6478}
+*{box-sizing:border-box}body{font-family:system-ui,Arial,sans-serif;margin:0;background:#eef1f7;color:#111}
+header{position:sticky;top:0;z-index:5;background:var(--az);color:#fff;border-bottom:4px solid var(--rj);padding:8px 12px;display:flex;gap:10px;align-items:center}
+header b{font-size:15px;letter-spacing:.3px}header div{color:#ffb3b8;font-weight:bold;font-size:13px}header .n{margin-left:auto;font-size:11px;text-align:right;color:#cfd8f0}
+nav{position:sticky;top:66px;z-index:4;background:#e3e8f3;display:flex;gap:6px;overflow-x:auto;padding:7px 10px}
+nav a{white-space:nowrap;font-size:12px;background:#fff;color:var(--az);text-decoration:none;padding:6px 10px;border-radius:14px;border:1px solid #c5cde0}
+main{padding:10px;max-width:680px;margin:auto}
+section{background:#fff;border-radius:10px;padding:12px;margin-bottom:12px;border-left:5px solid var(--rj);box-shadow:0 1px 3px #0001;scroll-margin-top:120px}
+h2{margin:0 0 6px;font-size:15px;color:var(--az)}
+.g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 10px}.g>div{min-width:0}.full{grid-column:1/-1}
+label.l{display:block;font-size:12px;color:var(--gr);margin-top:8px;margin-bottom:2px}
+input:not([type=checkbox]):not([type=range]),select,textarea{width:100%;height:auto;padding:10px;font-size:15px;border:1px solid #b9c1d4;border-radius:8px;background:#fbfcff;font-family:inherit}
+input:not([type=checkbox]):not([type=range]),select{height:46px;min-width:0;max-width:100%}input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;text-align:left;line-height:26px}input::-webkit-date-and-time-value{text-align:left;min-height:1.2em}.row input{flex:1;width:auto}
+input:focus,select:focus,textarea:focus{outline:2px solid #6c8cff;border-color:#6c8cff}
+.row{display:flex;gap:6px}.row button{white-space:nowrap}
+button{font-family:inherit}.mini{padding:0 12px;border:0;border-radius:8px;background:#dde3f0;color:var(--az);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.chips label{cursor:pointer}
+.chips input{position:absolute;opacity:0}.chips span{display:inline-block;padding:7px 11px;border-radius:16px;background:#eef1f7;border:1px solid #c5cde0;font-size:13px}
+.chips input:checked+span{background:var(--az);color:#fff;border-color:var(--az)}
+.sl{display:flex;align-items:center;gap:10px}.sl input{flex:1}.sl output{min-width:44px;font-weight:bold;color:var(--rj)}
+canvas{border:1px solid #98a2bb;border-radius:8px;background:#fff;touch-action:none;width:100%;display:block}
+.tools{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}.tools button{padding:9px 10px;border:0;border-radius:8px;background:#e6eaf4;font-size:13px}.tools button.on{outline:3px solid var(--az)}
+.btn{width:100%;padding:14px;border:0;border-radius:10px;background:var(--rj);color:#fff;font-size:17px;font-weight:bold}
+#tabs{display:none;gap:8px;padding:8px 10px;background:#e3e8f3}#tabs button{flex:1;padding:11px;border:0;border-radius:10px;background:#fff;color:var(--az);font-weight:bold;font-size:14px}#tabs button.on{background:var(--az);color:#fff}
+.it{background:#fff;border-left:4px solid var(--az);border-radius:8px;margin:8px 0;padding:10px;box-shadow:0 1px 3px #0001}.it summary{cursor:pointer;list-style:none}.it summary small{display:block;color:var(--gr);margin-top:2px}
+.kv{font-size:13px;padding:3px 0;border-bottom:1px solid #eef0f6}.kv b{color:var(--az)}.tag{display:inline-block;background:var(--rj);color:#fff;border-radius:10px;padding:1px 8px;font-size:11px;margin-left:6px}
+.btn:disabled{opacity:.6}
+.rech-tg{background:#fdecee;border:2px solid var(--rj);border-radius:10px;padding:12px;font-size:15px}.btn2{width:100%;padding:13px;border:2px solid var(--rj);background:#fdecee;color:var(--rj);border-radius:10px;font-size:15px;font-weight:bold;margin-top:12px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-top:10px}.chk input{width:auto;margin-top:3px}
+small{color:var(--gr)}#demo{background:#fff3cd;color:#664d03;padding:6px 12px;font-size:12px;text-align:center;display:none}
+#login{padding:36px 16px;text-align:center}#login input{max-width:240px;text-align:center;font-size:20px}
+#res{margin:12px 0;font-size:15px}.err{color:var(--rj)}
+</style></head><body>
+<header><img src="icons/logo-96.png" width="48" height="48" alt="SERMER"><span><b>SERVICIOS DE EMERGENCIA SERMER</b><div>PARTE SANITARIO</div></span><span class="n"><span id="nparte"></span><br><button id="salir" class="mini" style="display:none;padding:4px 10px;margin-top:4px" onclick="salir()">Cerrar sesión</button></span></header>
+<div id="demo">Modo demostración: puedes rellenar todo, pero no se guarda ni se genera PDF real.</div>
+<div id="login"><p><b>Acceso del personal</b></p><input id="pw" type="password" inputmode="numeric" placeholder="Código PIN" autocomplete="off">
+ <p><button class="btn" style="max-width:240px" onclick="entrar()">Entrar</button></p><p id="lerr" class="err"></p></div>
+<div id="tabs"><button id="t1" class="on" onclick="vista(1)">📝 Nuevo parte</button><button id="t2" onclick="vista(2)">📂 Partes realizados</button></div>
+<nav id="nav" style="display:none"></nav>
+<main id="app" style="display:none">
+ <div id="form"></div>
+ <section id="s-cuerpo"><h2>Localización de lesiones</h2>
+  <small>Elige el tipo y toca el muñeco. Cada toque añade una marca.</small>
+  <div class="tools" id="tools"></div><canvas id="cuerpo" width="680" height="740"></canvas>
+  <div class="tools"><button onclick="marcas.pop();dibuja()">↩ Deshacer</button><button onclick="marcas=[];dibuja()">🗑 Borrar todas</button></div></section>
+ <section id="s-firmas"><h2>Protección de datos y firmas</h2><small id="clausula"></small>
+  <div class="chk"><input type="checkbox" id="acepta"><span>El paciente (o su representante) ha sido informado y acepta el tratamiento de sus datos.</span></div>
+  <label class="l">Firma del sanitario</label><canvas id="fSan" width="600" height="200"></canvas>
+  <div class="tools"><button onclick="limpia('fSan')">Borrar firma</button></div>
+  <label class="l">Firma del paciente / representante</label><canvas id="fPac" width="600" height="200"></canvas>
+  <div class="tools"><button onclick="limpia('fPac')">Borrar firma</button></div>
+  <label class="l">Enviar copia al paciente (opcional, solo con su consentimiento)</label><input id="email" type="email" placeholder="correo@ejemplo.com"></section>
+ <button class="btn" id="env" onclick="enviar()">Generar parte en PDF</button><div id="res"></div>
+</main>
+<main id="hist" style="display:none">
+ <section><h2>Partes realizados</h2>
+  <label class="l">Buscar por nombre, DNI o nº de parte</label><input id="txt" placeholder="Ej.: García" oninput="buscaRetardo()">
+  <div class="g"><div><label class="l">Año</label><select id="anio" onchange="buscar()"></select></div>
+   <div><label class="l">Mes</label><select id="mes" onchange="buscar()"><option value="">Todos</option><option value="01">Enero</option><option value="02">Febrero</option><option value="03">Marzo</option><option value="04">Abril</option><option value="05">Mayo</option><option value="06">Junio</option><option value="07">Julio</option><option value="08">Agosto</option><option value="09">Septiembre</option><option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option></select></div></div>
+  <label class="l">Fecha exacta (opcional)</label><input id="dia" type="date" onchange="buscar()">
+  <div class="tools"><button type="button" onclick="limpiaFiltros()">Borrar filtros</button><button type="button" onclick="buscar()">🔍 Buscar</button></div></section>
+ <div id="lista"></div>
+</main>
+<script>
+const CLAUSULA="Conforme al RGPD (UE 2016/679) y a la LOPDGDD 3/2018, SERMER tratará los datos de salud aquí recogidos para prestar y documentar la asistencia sanitaria. Base jurídica: interés vital y consentimiento. No se cederán a terceros salvo obligación legal o derivación asistencial. Puede ejercer sus derechos de acceso, rectificación, supresión, limitación y oposición dirigiéndose a SERMER.";
+document.getElementById('clausula').textContent=CLAUSULA;
+// campo: [etiqueta, tipo, opciones, 'h' = media anchura]
+const T=['TA','FC','FR','SatO2 (%)','Tª (ºC)','Glucemia'];
+const CONST=[].concat(...[1,2].map(n=>[[`Hora toma ${n}ª`,'time',,'h'],...T.map(t=>[`${t} · ${n}ª toma`,'text',,'h'])]));
+const S=[
+['Servicio',[['Fecha del suceso','date',,'h'],['Tipo de servicio','select',['Preventivo / dispositivo','Urgencia','Emergencia','Traslado','Otro'],'h'],
+ ['Hora del aviso','time',,'h'],['Hora de llegada al lugar','time',,'h'],['Inicio de la asistencia','time',,'h'],['Fin de la asistencia','time',,'h'],
+ ['Evento / dispositivo','text'],['Lugar del suceso','text'],['Dirección (calle, número, referencia)','text'],['Localidad','text'],
+ ['Lugar de intervención','select',['Vía pública','Playa / mar','Domicilio','Evento deportivo','Evento festivo','Instalación deportiva','Monte / campo','Otro'],'h'],
+ ['Quién da el aviso','select',['Socorrista','Familiar / acompañante','Testigo','Propio paciente','Organización del evento','112 / 061','Otro'],'h'],
+ ['Otro lugar de intervención (especificar)','text'],['Detalle del aviso','text']]],
+['Personal',[['Sanitario/s que atienden','text'],['Técnico/s / voluntarios','text'],['Conductor','text',,'h'],['Recurso / indicativo','text',,'h']]],
+['Paciente',[['Nombre y apellidos','text'],['DNI / documento','text',,'h'],['Teléfono','tel',,'h'],['Fecha de nacimiento','date',,'h'],['Edad','number',,'h'],
+ ['Sexo','select',['Hombre','Mujer','Otro'],'h'],['Nacionalidad','text',,'h'],['Domicilio','text'],['Acompañante / contacto','text',,'h'],['Teléfono del contacto','tel',,'h'],['Tarjeta sanitaria / seguro','text']]],
+['Suceso',[['Tipo de suceso','chips',['Traumatismo','Caída','Herida','Quemadura','Golpe de calor','Hipotermia','Ahogamiento','Pérdida de consciencia','Mareo','Dolor torácico','Dificultad respiratoria','Crisis de ansiedad','Convulsiones','Hipoglucemia','Intoxicación','Picadura / mordedura','Reacción alérgica','Hemorragia','Otro']],
+ ['Mecanismo lesional / cómo ocurrió','area'],['Refiere (motivo de consulta)','area'],['Se observa (hallazgos)','area']]],
+['Valoración inicial',[['Nivel de consciencia (AVPU)','select',['Alerta','Responde a voz','Responde a dolor','No responde'],'h'],['Glasgow (3-15)','number',,'h'],
+ ['Vía aérea','select',['Permeable','Obstruida parcial','Obstruida'],'h'],['Respiración','select',['Normal','Rápida / superficial','Lenta','Ausente'],'h'],
+ ['Circulación / pulso','select',['Normal','Débil','Irregular','Ausente'],'h'],['Piel','select',['Normal','Pálida','Sudorosa','Cianótica','Enrojecida','Fría','Caliente'],'h'],
+ ['Pupilas','select',['Isocóricas normales','Midriasis','Miosis','Anisocoria'],'h'],['Dolor (EVA 0-10)','dolor',,'h'],
+ ['Antecedentes / patologías','area'],['Alergias','text'],['Medicación habitual','area'],['Última ingesta','text']]],
+['Constantes vitales',CONST],
+['Actuaciones realizadas',[['Actuaciones','chips',['Valoración inicial','Control de constantes','Inmovilización cervical','Inmovilización de miembro','Vendaje','Cura de herida','Control de hemorragia','Frío local','Calor local','Oxigenoterapia','Aspiración','Posición lateral de seguridad','RCP básica','Desfibrilador (DEA)','Manta térmica','Hidratación oral','Glucosa oral','Retirada de la zona de riesgo','Contención psicológica']],
+ ['Material utilizado','text'],['Evolución durante la asistencia','area']]],
+['Resultado y derivación',[['Resultado','select',['Resuelto in situ','Traslado a centro sanitario','Entregado a otro servicio','Rechazo de asistencia sanitaria','Negativa a traslado','Rechaza asistencia y traslado','Alta voluntaria','Fallecimiento'],'h'],['¿Se deriva?','select',['No','Sí'],'h'],
+ ['Destino de derivación','text'],['Medio de traslado','select',['Ambulancia SVB','Ambulancia SVA','Medios propios SERMER','Familiar / particular','Otro'],'h'],['Hora de transferencia asistencial','time',,'h'],
+ ['Servicio / profesional receptor','text'],['Observaciones','area']]],
+['Rechazo de asistencia / negativa a traslado',[['Se rechaza','chips',['Asistencia sanitaria','Traslado a centro sanitario','Pruebas / medidas concretas','Todo lo anterior']],
+ ['Quién rechaza','select',['El propio paciente','Representante legal','Familiar / acompañante'],'h'],['Capacidad del paciente','select',['Consciente y orientado','Consciente, no orientado','Bajo efectos de alcohol / drogas','Menor de edad','Otra'],'h'],
+ ['Motivo declarado','area'],['Medidas rechazadas / recomendadas','area'],['Riesgos informados al paciente','area'],
+ ['Informado de que puede llamar al 112','select',['Sí','No'],'h'],['Testigo (nombre y documento)','text',,'h']]]
+];
+const f=document.getElementById('form'),nav=document.getElementById('nav');
+const ahora=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return z(d.getHours())+':'+z(d.getMinutes())};
+S.forEach(([t,cs],k)=>{
+ const s=document.createElement('section');s.id='s'+k;s.innerHTML='<h2>'+t+'</h2><div class="g"></div>';const g=s.lastChild;
+ const a=document.createElement('a');a.href='#s'+k;a.textContent=t.startsWith('Rechazo')?'Rechazo / negativa':t;nav.appendChild(a);
+ cs.forEach(([e,tp,op,w])=>{
+  const d=document.createElement('div');if(w!=='h')d.className='full';
+  d.innerHTML='<label class="l"></label>';d.firstChild.textContent=e;let i;
+  if(tp=='area'){i=document.createElement('textarea');i.rows=(e=='Medicación habitual'?6:3)}
+  else if(tp=='select'){i=document.createElement('select');i.innerHTML='<option value="">—</option>'+op.map(o=>'<option>'+o+'</option>').join('')}
+  else if(tp=='chips'){i=document.createElement('div');i.className='chips';op.forEach(o=>{const l=document.createElement('label');l.innerHTML='<input type="checkbox"><span></span>';l.lastChild.textContent=o;l.firstChild.value=o;i.appendChild(l)})}
+  else if(tp=='dolor'){i=document.createElement('div');i.className='sl';i.innerHTML='<input type="range" min="0" max="10" value="0"><output>—</output>';
+   const r=i.firstChild,o=i.lastChild;r.oninput=()=>{r.dataset.t=1;o.textContent=r.value+'/10'}}
+  else{i=document.createElement('input');i.type=(tp=='gps')?'text':tp}
+  i.dataset.sec=t;i.dataset.et=e;i.dataset.tp=tp;i.classList.add('campo');
+  if(tp=='time'||tp=='gps'){const r=document.createElement('div');r.className='row';r.appendChild(i);const b=document.createElement('button');b.type='button';b.className='mini';
+   b.textContent=tp=='time'?'Ahora':'📍';b.onclick=()=>{if(tp=='time')i.value=ahora();else navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>i.value=p.coords.latitude.toFixed(5)+', '+p.coords.longitude.toFixed(5),()=>alert('No se pudo obtener la ubicación'),{enableHighAccuracy:true})};r.appendChild(b);d.appendChild(r)}
+  else d.appendChild(i);
+  g.appendChild(d)});
+ f.appendChild(s)});
+const DECL="El paciente o su representante declara haber sido informado, de forma comprensible, de su estado, de la necesidad de asistencia sanitaria y/o traslado y de los riesgos de rechazarlos (empeoramiento, secuelas o fallecimiento), y rechaza voluntariamente lo indicado, asumiendo las consecuencias de su decisión.";
+const RS=document.getElementById('s'+(S.length-1)),RG=RS.querySelector('.g');RG.style.display='none';
+const tg=document.createElement('label');tg.className='chk rech-tg';tg.innerHTML='<input type="checkbox" id="rechOn"><span><b>Activar:</b> el paciente rechaza la asistencia y/o el traslado</span>';RS.insertBefore(tg,RG);
+const ex=document.createElement('div');ex.id='rechEx';ex.style.display='none';
+ex.innerHTML='<small id="decl"></small><label class="l">Firma del paciente / representante (rechazo)</label><canvas id="fRech" width="600" height="200"></canvas><div class="tools"><button type="button" onclick="limpia(\'fRech\')">Borrar firma</button></div><label class="l">Firma del testigo</label><canvas id="fTest" width="600" height="200"></canvas><div class="tools"><button type="button" onclick="limpia(\'fTest\')">Borrar firma</button></div>';
+RS.appendChild(ex);ex.firstChild.textContent=DECL;
+const rechOn=document.getElementById('rechOn');rechOn.onchange=()=>{RG.style.display=ex.style.display=rechOn.checked?'':'none'};
+function activaRechazo(marca){rechOn.checked=true;rechOn.onchange();if(marca){const c=[...RG.querySelectorAll('.chips input')].find(i=>i.value==marca);if(c)c.checked=true}
+ RS.scrollIntoView({behavior:'smooth'})}
+const bR=document.createElement('button');bR.type='button';bR.className='btn2 full';bR.textContent='＋ Añadir rechazo de asistencia / negativa a traslado';bR.onclick=()=>activaRechazo();
+document.getElementById('s'+(S.length-2)).appendChild(bR);
+[['s-cuerpo','Lesiones'],['s-firmas','Firmas']].forEach(([id,t])=>{const a=document.createElement('a');a.href='#'+id;a.textContent=t;nav.appendChild(a)});
+const q=et=>document.querySelector('[data-et="'+et+'"]');
+const hoy=new Date();q('Fecha del suceso').value=hoy.getFullYear()+'-'+String(hoy.getMonth()+1).padStart(2,'0')+'-'+String(hoy.getDate()).padStart(2,'0');
+q('Resultado').addEventListener('change',e=>{const v=e.target.value;if(/^Rechazo|^Negativa|^Rechaza/.test(v)){
+ activaRechazo(/asistencia y traslado/.test(v)?'Todo lo anterior':/^Negativa/.test(v)?'Traslado a centro sanitario':'Asistencia sanitaria')}});
+q('Fecha de nacimiento').onchange=e=>{const n=new Date(e.target.value);if(!isNaN(n)){let a=hoy.getFullYear()-n.getFullYear();if(hoy<new Date(hoy.getFullYear(),n.getMonth(),n.getDate()))a--;q('Edad').value=a}};
+
+function valor(i){if(i.classList.contains('chips'))return[...i.querySelectorAll('input:checked')].map(x=>x.value).join(', ');
+ if(i.dataset.tp=='dolor')return i.firstChild.dataset.t?i.firstChild.value+'/10':'';return i.value}
+
+// ===== MUÑECO =====
+const TIPOS=[['D','Dolor','#e11d1d'],['H','Herida','#1d4ee1'],['C','Contusión','#7a1de1'],['F','Fractura?','#e17b1d'],['Q','Quemadura','#222'],['E','Deformidad','#0f8f6a']];
+let tipo=0,marcas=[];const tb=document.getElementById('tools');
+TIPOS.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t[0]+' '+t[1];b.style.borderLeft='6px solid '+t[2];
+ b.onclick=()=>{tipo=i;[...tb.children].forEach(x=>x.classList.remove('on'));b.classList.add('on')};tb.appendChild(b);if(!i)b.classList.add('on')});
+const cv=document.getElementById('cuerpo'),cx=cv.getContext('2d');
+function mitad(x0,s,y,rell){const X=v=>x0+s*v,Y=v=>v+y;cx.beginPath();cx.moveTo(X(13),Y(92));cx.lineTo(X(13),Y(112));
+ cx.quadraticCurveTo(X(45),Y(120),X(72),Y(134));
+ cx.bezierCurveTo(X(92),Y(134),X(102),Y(152),X(104),Y(178));cx.bezierCurveTo(X(106),Y(205),X(110),Y(230),X(110),Y(254));
+ cx.bezierCurveTo(X(112),Y(290),X(120),Y(322),X(120),Y(352));cx.bezierCurveTo(X(130),Y(372),X(130),Y(396),X(122),Y(410));
+ cx.bezierCurveTo(X(112),Y(414),X(102),Y(410),X(100),Y(396));cx.bezierCurveTo(X(98),Y(378),X(98),Y(364),X(98),Y(352));
+ cx.bezierCurveTo(X(94),Y(322),X(90),Y(290),X(88),Y(254));cx.bezierCurveTo(X(84),Y(225),X(78),Y(198),X(74),Y(172));
+ cx.bezierCurveTo(X(70),Y(210),X(58),Y(235),X(58),Y(262));cx.bezierCurveTo(X(58),Y(295),X(76),Y(305),X(76),Y(338));
+ cx.bezierCurveTo(X(80),Y(390),X(74),Y(440),X(68),Y(484));cx.bezierCurveTo(X(62),Y(540),X(62),Y(590),X(58),Y(640));
+ cx.lineTo(X(60),Y(668));cx.bezierCurveTo(X(72),Y(676),X(74),Y(692),X(62),Y(698));cx.lineTo(X(14),Y(698));
+ cx.bezierCurveTo(X(8),Y(690),X(12),Y(668),X(14),Y(640));cx.bezierCurveTo(X(14),Y(590),X(12),Y(540),X(14),Y(484));
+ cx.bezierCurveTo(X(14),Y(440),X(6),Y(400),X(0),Y(374));if(rell){cx.lineTo(X(0),Y(92));cx.fill()}else cx.stroke()}
+function figura(x0,lbl,back){const y=10;cx.fillStyle='#f1e4d8';cx.strokeStyle='#0b1f4d';cx.lineWidth=3;
+ mitad(x0,1,y,1);mitad(x0,-1,y,1);mitad(x0,1,y,0);mitad(x0,-1,y,0);cx.beginPath();cx.ellipse(x0,y+62,30,38,0,0,7);cx.fill();cx.stroke();
+ [-31,31].forEach(d=>{cx.beginPath();cx.ellipse(x0+d,y+66,4,9,0,0,7);cx.fill();cx.stroke()});
+ cx.strokeStyle='#9aa5c4';cx.lineWidth=1.6;const L=(a,b,c,d)=>{cx.beginPath();cx.moveTo(x0+a,y+b);cx.lineTo(x0+c,y+d);cx.stroke()},E=(a,b,rx,ry,s,e)=>{cx.beginPath();cx.ellipse(x0+a,y+b,rx,ry,0,s,e);cx.stroke()};
+ if(!back){[1,-1].forEach(k=>{cx.beginPath();cx.moveTo(x0+k*8,y+122);cx.quadraticCurveTo(x0+k*36,y+118,x0+k*66,y+138);cx.stroke();E(k*30,y+160-y+0,26,22,0.1,3.0);E(k*38,y+478-y+0,16,18,0,7)});
+  L(0,128,0,300);E(0,y+262-y,3,3,0,7)}
+ else{L(0,100,0,330);for(let i=0;i<9;i++)E(0,112+i*24,4,2.5,0,7);[1,-1].forEach(k=>{E(k*36,172,22,30,0,7);cx.beginPath();cx.moveTo(x0+k*8,y+340);cx.quadraticCurveTo(x0+k*40,y+372,x0+k*62,y+346);cx.stroke();E(k*38,y+470-y,16,10,0,7)})}
+ cx.fillStyle='#7d8aae';cx.font='15px Arial';cx.textAlign='center';
+ const T=(t,a,b)=>cx.fillText(t,x0+a,y+b);
+ T(back?'':'CABEZA',0,66);if(!back){T('TÓRAX',0,206);T('ABDOMEN',0,292)}else{T('DORSAL',0,214);T('LUMBAR',0,298)}
+ T(back?'GLÚTEO':'PELVIS',0,342);[1,-1].forEach(k=>{T('MUSLO',k*45,410);T('PIERNA',k*38,580)});
+ cx.fillStyle='#0b1f4d';cx.font='bold 20px Arial';cx.fillText(lbl,x0,732)}
+function dibuja(){cx.clearRect(0,0,680,740);cx.fillStyle='#fff';cx.fillRect(0,0,680,740);figura(170,'FRENTE',0);figura(510,'ESPALDA',1);
+ marcas.forEach(m=>{cx.fillStyle=TIPOS[m.t][2];cx.beginPath();cx.arc(m.x,m.y,14,0,7);cx.fill();cx.strokeStyle='#fff';cx.lineWidth=2;cx.stroke();
+  cx.fillStyle='#fff';cx.font='bold 15px Arial';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(TIPOS[m.t][0],m.x,m.y+1);cx.textBaseline='alphabetic'})}
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();marcas.push({t:tipo,x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height});dibuja()});dibuja();
+
+// ===== FIRMAS =====
+function firma(id){const c=document.getElementById(id),g=c.getContext('2d');let d=false;g.lineWidth=3;g.lineCap='round';
+ const p=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+ c.addEventListener('pointerdown',e=>{d=true;c.dataset.v=1;g.beginPath();g.moveTo(...p(e))});
+ c.addEventListener('pointermove',e=>{if(d){g.lineTo(...p(e));g.stroke()}});
+ ['pointerup','pointerleave'].forEach(n=>c.addEventListener(n,()=>d=false))}
+['fSan','fPac','fRech','fTest'].forEach(firma);
+function limpia(id){const c=document.getElementById(id);c.getContext('2d').clearRect(0,0,c.width,c.height);c.dataset.v=''}
+function fondoBlanco(id){const c=document.getElementById(id);if(!c.dataset.v)return '';const t=document.createElement('canvas');t.width=c.width;t.height=c.height;
+ const g=t.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,t.width,t.height);g.drawImage(c,0,0);return t.toDataURL('image/png')}
+
+// ===== ACCESO (Firebase) Y ENVÍO (Apps Script) =====
+const DEMO=typeof firebase==='undefined'||typeof FIREBASE_CONFIG==='undefined'||/PEGA_AQUI/.test(FIREBASE_CONFIG.apiKey)||typeof CONFIG==='undefined'||/PEGA_AQUI/.test(CONFIG.APPS_SCRIPT_URL);
+let auth,db;
+if(!DEMO){firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();db=firebase.firestore();
+ auth.onAuthStateChanged(u=>u?mostrar():ocultar())}
+else document.getElementById('demo').style.display='block';
+function ajusta(){const hh=document.querySelector('header').offsetHeight;nav.style.top=hh+'px';document.querySelectorAll('section').forEach(s=>s.style.scrollMarginTop=(hh+nav.offsetHeight+8)+'px')}
+addEventListener('resize',ajusta);
+function mostrar(){document.getElementById('login').style.display='none';document.getElementById('tabs').style.display='flex';document.getElementById('salir').style.display='inline-block';vista(1);ajusta()}
+function ocultar(){document.getElementById('login').style.display='block';['app','hist','nav','tabs'].forEach(i=>document.getElementById(i).style.display='none');document.getElementById('salir').style.display='none'}
+function vista(n){document.getElementById('app').style.display=n==1?'block':'none';nav.style.display=n==1?'flex':'none';document.getElementById('hist').style.display=n==2?'block':'none';
+ document.getElementById('t1').classList.toggle('on',n==1);document.getElementById('t2').classList.toggle('on',n==2);if(n==2)buscar();scrollTo(0,0);ajusta()}
+async function entrar(){const l=document.getElementById('lerr');l.textContent='';
+ try{if(!DEMO)await auth.signInWithEmailAndPassword(USUARIO_APP,'SERMER-'+document.getElementById('pw').value.trim());mostrar()}
+ catch(e){l.textContent='Código PIN incorrecto'}}
+function salir(){if(DEMO)return location.reload();auth.signOut()}
+async function api(accion,extra){
+ if(DEMO){await new Promise(r=>setTimeout(r,700));return{ok:true,num:'SERMER-DEMO',url:'#'}}
+ const token=await auth.currentUser.getIdToken();
+ const r=await fetch(CONFIG.APPS_SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({accion:accion,token:token},extra||{}))});
+ const j=await r.json();if(!j.ok)throw new Error(j.error||'Error del servidor');return j}
+const norm=s=>(s||'').toString().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const gv=(x,e)=>((x.campos||[]).find(c=>c.e===e)||{}).v||'';
+const mk=(n,f,nom,dni,lug,ref,rech)=>({num:n,fecha:f,nombre:nom,dni:dni,rechazo:!!rech,pdf:'',campos:[{s:'Servicio',e:'Lugar del suceso',v:lug},{s:'Paciente',e:'Nombre y apellidos',v:nom},{s:'Paciente',e:'DNI / documento',v:dni},{s:'Suceso',e:'Refiere (motivo de consulta)',v:ref}]});
+const DEMO_DATA=[mk('SERMER-2026-0003','2026-11-08','Marta López García','12345678A','Playa de Levante','Dolor en tobillo tras caída'),
+ mk('SERMER-2026-0002','2026-07-12','Juan Pérez Ruiz','87654321B','Feria de verano','Golpe de calor y mareo'),
+ mk('SERMER-2026-0001','2026-04-12','Lucía García Mora','11223344C','Carrera popular','Herida en rodilla',1),
+ mk('SERMER-2025-0007','2025-09-21','Pedro Sánchez Gil','55667788D','Plaza Mayor','Crisis de ansiedad')];
+DEMO_DATA.forEach((x,i)=>x.campos.push({s:'Personal',e:'Recurso / indicativo',v:['Z1','Z2','Z1','Z3'][i]}));
+(function(){const s=document.getElementById('anio'),y=new Date().getFullYear();s.innerHTML='<option value="">Todos</option>';for(let i=y;i>=y-8;i--)s.innerHTML+='<option>'+i+'</option>'})();
+let tmr;function buscaRetardo(){clearTimeout(tmr);tmr=setTimeout(buscar,350)}
+function limpiaFiltros(){['txt','anio','mes','dia'].forEach(i=>document.getElementById(i).value='');buscar()}
+async function descarga(num,btn){const t=btn.textContent;btn.disabled=true;btn.textContent='Descargando…';
+ try{if(DEMO){alert('En la demo no hay PDF real. En la app de verdad se descarga el PDF de este parte.');return}
+  const r=await api('descargar',{num:num}),bin=atob(r.base64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  const url=URL.createObjectURL(new Blob([u],{type:'application/pdf'})),a=document.createElement('a');a.href=url;a.download=num+'.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000)}
+ catch(e){alert(e.message)}finally{btn.disabled=false;btn.textContent=t}}
+async function buscar(){const L=document.getElementById('lista'),a=anio.value,m=mes.value,d=dia.value,t=norm(txt.value);L.textContent='Buscando…';let docs=[];
+ try{if(DEMO)docs=DEMO_DATA.slice();else{let q=db.collection('partes');if(a)q=q.where('fecha','>=',a+'-01-01').where('fecha','<=',a+'-12-31');
+   const s=await q.orderBy('fecha','desc').limit(1000).get();s.forEach(x=>docs.push(x.data()))}}
+ catch(e){L.textContent='No se pudo cargar: '+e.message;return}
+ docs=docs.filter(x=>{const f=x.fecha||'';return(!a||f.startsWith(a))&&(!m||f.slice(5,7)==m)&&(!d||f==d)&&(!t||norm((x.nombre||'')+' '+(x.dni||'')+' '+x.num+' '+gv(x,'Recurso / indicativo')).includes(t))});
+ docs.sort((p,q)=>(q.fecha||'').localeCompare(p.fecha||'')||(q.num||'').localeCompare(p.num||''));L.textContent='';
+ const c=document.createElement('p');c.style.cssText='font-size:13px;color:var(--gr);margin:4px 2px';c.textContent=docs.length+(docs.length==1?' parte encontrado':' partes encontrados');L.appendChild(c);
+ docs.forEach(x=>{const it=document.createElement('details');it.className='it';const s=document.createElement('summary'),b=document.createElement('b'),sm=document.createElement('small');
+  b.textContent=x.nombre||'Sin nombre';if(x.rechazo){const g=document.createElement('span');g.className='tag';g.textContent='Rechazo';b.appendChild(g)}
+  const f=(x.fecha||'').split('-').reverse().join('/');sm.textContent=f+' · '+(gv(x,'Lugar del suceso')||'—')+' · '+x.num+(gv(x,'Recurso / indicativo')?' · '+gv(x,'Recurso / indicativo'):'');s.appendChild(b);s.appendChild(sm);it.appendChild(s);
+  (x.campos||[]).forEach(k=>{const r=document.createElement('div');r.className='kv';const l=document.createElement('b');l.textContent=k.e+': ';r.appendChild(l);r.appendChild(document.createTextNode(k.v));it.appendChild(r)});
+  const p=document.createElement('p'),bt=document.createElement('button');bt.type='button';bt.className='mini';bt.style.padding='10px 14px';bt.textContent='⬇ Descargar PDF';bt.onclick=()=>descarga(x.num,bt);p.appendChild(bt);it.appendChild(p);
+  L.appendChild(it)})}
+async function enviar(){
+ const falta=['Lugar del suceso','Sanitario/s que atienden','Refiere (motivo de consulta)','Nombre y apellidos'].filter(e=>!q(e).value.trim());
+ if(falta.length)return alert('Faltan campos obligatorios:\n- '+falta.join('\n- '));
+ const rech=rechOn.checked;if(rech&&!document.getElementById('fRech').dataset.v)return alert('Falta la firma del paciente en el rechazo de asistencia');
+ if(!document.getElementById('acepta').checked)return alert('Falta la aceptación de protección de datos');
+ if(!document.getElementById('fSan').dataset.v||!document.getElementById('fPac').dataset.v)return alert('Faltan las firmas');
+ const campos=[...document.querySelectorAll('.campo')].map(i=>[i.dataset.sec,i.dataset.et,valor(i)]).filter(c=>rech||!c[0].startsWith('Rechazo'));
+ const b=document.getElementById('env');b.disabled=true;b.textContent='Generando PDF…';
+ try{const r=await api('guardar',{datos:{campos:campos,cuerpo:cv.toDataURL('image/png'),firmaSan:fondoBlanco('fSan'),firmaPac:fondoBlanco('fPac'),clausula:CLAUSULA,rechazo:rech?{texto:DECL,firmaPac:fondoBlanco('fRech'),firmaTestigo:fondoBlanco('fTest')}:null,email:document.getElementById('email').value}});
+  let aviso='';
+  const fecha=q('Fecha del suceso').value||new Date().toISOString().slice(0,10),cv_=n=>(campos.find(c=>c[1]==n)||[])[2]||'';
+  const reg={num:DEMO?'SERMER-2026-'+String(DEMO_DATA.length+1).padStart(4,'0'):r.num,fecha:fecha,anio:+fecha.slice(0,4),mes:+fecha.slice(5,7),nombre:cv_('Nombre y apellidos'),dni:cv_('DNI / documento'),
+   campos:campos.filter(c=>c[2]).map(c=>({s:c[0],e:c[1],v:c[2]})),marcas:marcas,pdf:r.url==='#'?'':r.url,rechazo:!!rech,creadoPor:DEMO?'demo':auth.currentUser.email};
+  if(DEMO)DEMO_DATA.unshift(reg);
+  else{try{reg.creado=firebase.firestore.FieldValue.serverTimestamp();await db.collection('partes').doc(reg.num).set(reg)}
+   catch(e2){aviso=' (PDF guardado, pero no se pudo registrar en Firebase)'}}
+  document.getElementById('res').innerHTML='✅ Parte '+reg.num+' guardado.'+aviso+' <button type="button" class="mini" style="padding:8px 12px" onclick="descarga(\''+reg.num+'\',this)">⬇ Descargar PDF</button> <a href="" onclick="location.reload();return false">Nuevo parte</a>'}
+ catch(e){alert(e.message)}
+ b.disabled=false;b.textContent='Generar parte en PDF'}
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
